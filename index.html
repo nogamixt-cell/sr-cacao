@@ -20,7 +20,7 @@ img{display:block;max-width:100%}a{color:inherit}button{font:inherit;cursor:poin
 .chunk{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;letter-spacing:-.02em}
 
 /* NAV fixa, muda de cor com a seção */
-.nav{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(18px,3.4vw,48px);color:var(--navink,#F6EBD8);transition:color .45s var(--ease)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(18px,3.4vw,48px);color:var(--navink,#F6EBD8);transition:color .45s var(--ease),opacity .3s var(--ease),transform .3s var(--ease),visibility .3s}
 .nav .logo{font-family:"Archivo Black",sans-serif;font-size:1.3rem;letter-spacing:-.03em;text-decoration:none;line-height:1;white-space:nowrap}
 .nav .logo i{font-style:normal;font-size:.6em;vertical-align:.6em;margin-left:.16em}
 .nav .links{display:flex;gap:clamp(18px,3vw,42px);position:absolute;left:50%;transform:translateX(-50%)}
@@ -96,6 +96,7 @@ body.hero-off .prod-inner,body.hero-off .prod-layer .disc{animation-play-state:p
 .panel .cta b{font-variant-numeric:tabular-nums}
 .panel .note{font-size:.74rem;opacity:.74;margin-top:12px;text-align:center;line-height:1.45}
 .panel .close{display:none}
+.scrim,.sheet-handle{display:none}
 
 /* miniaturas */
 .thumbs{position:absolute;z-index:6;left:50%;bottom:24px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px}
@@ -229,11 +230,22 @@ footer{content-visibility:auto;contain-intrinsic-size:auto 980px;background:var(
  .thumbs .dot{width:42px;height:42px}.thumbs .dots{gap:7px}.thumbs .arrow{display:none}
  .thumbs .count .track{width:64px}
  .open-panel{display:flex;position:absolute;z-index:7;left:18px;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:58px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.85rem;align-items:center;justify-content:center;box-shadow:0 16px 36px rgba(0,0,0,.35)}
- .panel{display:none;position:fixed;z-index:90;left:12px;right:12px;top:auto;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:auto;max-height:82svh;overflow:auto;background:var(--bg);border-color:rgba(255,255,255,.22)}
- .panel.open{display:block;animation:sheetUp .5s var(--ease)}
- @keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
- .panel .p-head{padding-right:48px}
- .panel .close{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1.5px solid currentColor;color:inherit}
+ .scrim{display:block;position:fixed;inset:0;z-index:89;background:rgba(10,5,2,.58);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s;cursor:pointer}
+ .scrim.show{opacity:1;visibility:visible}
+ body.panel-open{overflow:hidden}
+ body.panel-open .nav{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px)}
+ .panel{display:none;position:fixed;z-index:90;left:0;right:0;top:auto;bottom:0;width:auto;transform:none;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;border-radius:28px 28px 0 0;border-bottom:0;background:var(--bg);border-color:rgba(255,255,255,.22);padding:6px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 -18px 50px rgba(0,0,0,.4)}
+ .panel.open{display:block;animation:sheetUp .48s var(--ease) both}
+ .panel.dragging{animation:none;transition:none}
+ .panel.settling{animation:none;transition:transform .34s var(--ease)}
+ @keyframes sheetUp{from{transform:translateY(56px);opacity:0}to{transform:translateY(0);opacity:1}}
+ .sheet-handle{display:grid;place-items:center;height:30px;margin:0 -20px;touch-action:none;cursor:grab}
+ .sheet-handle i{width:46px;height:5px;border-radius:99px;background:currentColor;opacity:.45}
+ .panel .p-head{position:sticky;top:0;z-index:2;background:var(--bg);align-items:center;margin:0 -20px 16px;padding:8px 20px 12px;touch-action:none;cursor:grab}
+ .panel .p-name{margin-left:auto}
+ .panel .close{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid currentColor;color:inherit}
+ .panel .cta{font-size:.72rem;letter-spacing:.04em;padding:0 10px}
+ .seg button{font-size:.82rem}
  .grid,.ing-grid{grid-template-columns:1fr}
  .card .ph{height:240px}
  .foot-top{grid-template-columns:1fr}.foot-cols{grid-template-columns:1fr 1fr}
@@ -251,6 +263,7 @@ footer{content-visibility:auto;contain-intrinsic-size:auto 980px;background:var(
  html{scroll-behavior:auto}.marquee .track{animation:none}
  .rv{opacity:1;transform:none;transition:none}.manifesto .big w{opacity:1}
  .card,.card .ph img,.panel{transition:none}
+ .panel.open,.scrim{animation:none;transition:none}
 }
 </style>
 </head>
@@ -281,9 +294,10 @@ footer{content-visibility:auto;contain-intrinsic-size:auto 980px;background:var(
       <div class="price"><small>A partir de</small><b id="cPrice">R$ 15,90</b><span class="promo" id="cPromo" hidden>Promo</span></div>
     </div>
     <button class="open-panel" id="openPanel" type="button">Monte o seu pedido</button>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
     <aside class="panel" id="panel" aria-label="Monte o seu pedido">
-      <button class="close" id="closePanel" type="button" aria-label="Fechar painel">✕</button>
-      <div class="p-head"><h2>Monte o seu</h2><span class="p-name" id="pName">Sr. Nutellinho</span></div>
+      <div class="sheet-handle" id="sheetHandle" aria-hidden="true"><i></i></div>
+      <div class="p-head" id="panelHead"><h2>Monte o seu</h2><span class="p-name" id="pName">Sr. Nutellinho</span><button class="close" id="closePanel" type="button" aria-label="Fechar painel">✕</button></div>
       <div class="field"><span>Quantos minis de 80g?</span>
         <div class="seg" id="segSize">
           <button type="button" aria-pressed="true" data-kit="1" data-label="Mini 80g">1 mini<small id="kit1"></small></button>
@@ -593,9 +607,62 @@ document.getElementById("segSweet").addEventListener("click",function(e){
  sweet=b.dataset.sweet;document.getElementById("sweetHint").textContent=sweetHints[sweet];refreshPanel();
 });
 document.getElementById("extras").addEventListener("change",refreshPanel);
-var panel=document.getElementById("panel");
-document.getElementById("openPanel").addEventListener("click",function(){panel.classList.add("open");});
-document.getElementById("closePanel").addEventListener("click",function(){panel.classList.remove("open");});
+var panel=document.getElementById("panel"),scrim=document.getElementById("scrim");
+var sheetTimer=0;
+function openSheet(){
+ clearTimeout(sheetTimer);
+ panel.classList.remove("settling","dragging");panel.style.transform="";panel.scrollTop=0;
+ panel.classList.add("open");scrim.classList.add("show");document.body.classList.add("panel-open");
+}
+function closeSheet(){
+ if(!panel.classList.contains("open"))return;
+ scrim.classList.remove("show");document.body.classList.remove("panel-open");
+ if(reduced||window.innerWidth>760){panel.classList.remove("open","settling","dragging");panel.style.transform="";return;}
+ panel.classList.remove("dragging");panel.classList.add("settling");
+ panel.style.transform="translateY(105%)";
+ clearTimeout(sheetTimer);
+ sheetTimer=setTimeout(function(){panel.classList.remove("open","settling");panel.style.transform="";},360);
+}
+document.getElementById("openPanel").addEventListener("click",openSheet);
+document.getElementById("closePanel").addEventListener("click",closeSheet);
+scrim.addEventListener("click",closeSheet);
+window.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet();});
+window.addEventListener("resize",function(){
+ if(window.innerWidth>760&&panel.classList.contains("open")){
+  clearTimeout(sheetTimer);panel.classList.remove("open","settling","dragging");panel.style.transform="";
+  scrim.classList.remove("show");document.body.classList.remove("panel-open");
+ }
+});
+/* arrastar a alca/cabecalho pra baixo fecha o bottom sheet */
+var sheetDrag=null;
+[document.getElementById("sheetHandle"),document.getElementById("panelHead")].forEach(function(zone){
+ zone.addEventListener("pointerdown",function(e){
+  if(window.innerWidth>760||e.target.closest("button"))return;
+  clearTimeout(sheetTimer);
+  sheetDrag={y:e.clientY,lastY:e.clientY,lastT:performance.now(),v:0,dy:0};
+  panel.classList.remove("settling");panel.classList.add("dragging");
+  panel.style.transform="translateY(0px)";
+  if(zone.setPointerCapture)try{zone.setPointerCapture(e.pointerId);}catch(err){}
+ });
+ zone.addEventListener("pointermove",function(e){
+  if(!sheetDrag)return;
+  var now=performance.now(),dy=e.clientY-sheetDrag.y;
+  if(now>sheetDrag.lastT)sheetDrag.v=sheetDrag.v*.6+((e.clientY-sheetDrag.lastY)/(now-sheetDrag.lastT))*.4;
+  sheetDrag.lastY=e.clientY;sheetDrag.lastT=now;sheetDrag.dy=dy;
+  panel.style.transform="translateY("+(dy>0?dy:dy*.25)+"px)";
+ });
+ function endSheetDrag(){
+  if(!sheetDrag)return;
+  var dy=sheetDrag.dy,v=sheetDrag.v;sheetDrag=null;
+  if(dy>90||(dy>24&&v>.55)){closeSheet();return;}
+  panel.classList.remove("dragging");panel.classList.add("settling");
+  panel.style.transform="translateY(0px)";
+  clearTimeout(sheetTimer);
+  sheetTimer=setTimeout(function(){panel.classList.remove("settling");panel.style.transform="";},360);
+ }
+ zone.addEventListener("pointerup",endSheetDrag);
+ zone.addEventListener("pointercancel",endSheetDrag);
+});
 
 /* texto da esquerda */
 var copyEls=["cNum","cLabel","cName","cShout","cDesc","cTags","cPrice"].map(function(id){return document.getElementById(id);});
@@ -787,7 +854,7 @@ window.addEventListener("wheel",function(){anim=null;momentum=0;},{passive:true}
 window.addEventListener("touchstart",function(){anim=null;momentum=0;},{passive:true});
 /* arrastar com inercia e snap */
 sticky.addEventListener("pointerdown",function(e){
- if(e.target.closest(".panel,.thumbs,.open-panel,a,button"))return;
+ if(e.target.closest(".panel,.scrim,.thumbs,.open-panel,a,button"))return;
  anim=null;momentum=0;
  drag={x:e.clientX,scroll:window.scrollY,lastX:e.clientX,lastT:performance.now(),v:0};
  sticky.classList.add("dragging");
